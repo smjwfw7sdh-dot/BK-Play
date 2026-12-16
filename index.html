@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es-CL">
 <head>
@@ -1678,4 +1679,614 @@
         const grid = $("scoreboard-grid");
         grid.innerHTML = "";
         state.teams.forEach((t, idx) => {
-          const card = document.createElement("div")
+          const card = document.createElement("div");
+          card.className = "score-card" + (idx === state.activeTeamIdx ? " active" : "");
+          card.innerHTML = `
+            <div class="t-name">${t.name}</div>
+            <div class="t-pts">${t.score} pts</div>
+            <div class="t-members">${t.members.join(", ")}</div>
+          `;
+          grid.appendChild(card);
+        });
+
+        const team = state.teams[state.activeTeamIdx];
+        $("hub-active-team").textContent = team.name;
+        $("hub-active-members").textContent = "Integrantes: " + team.members.join(", ");
+        switchScreen("screen-crew-hub", "Crew Meeting");
+        saveSession();
+      }
+
+      function nextTeam() {
+        state.activeTeamIdx = (state.activeTeamIdx + 1) % state.teams.length;
+        enterCrewHub();
+        showToast("Turno de: " + state.teams[state.activeTeamIdx].name);
+      }
+
+      function addPoints(pts) {
+        state.teams[state.activeTeamIdx].score += pts;
+        saveSession();
+      }
+
+      function getActiveMember() {
+        const team = state.teams[state.activeTeamIdx];
+        if (!team.members.length) return "Equipo";
+        const m = team.members[team.memberTurnIdx % team.members.length];
+        team.memberTurnIdx++;
+        return m;
+      }
+
+      /* QUIZ */
+      function startQuiz(type) {
+        state.quizType = type;
+        state.quizIndex = 0;
+        state.quizRoundScore = 0;
+        state.quizLocked = false;
+
+        const custom = getCustomQuestions().filter(q => q.type === type);
+        const base = type === "trivia" ? BASE_TRIVIA : BASE_VF;
+        const pool = [...base, ...custom];
+        state.quizQueue = shuffleArray(pool).slice(0, 7);
+
+        if (state.quizQueue.length === 0) {
+          showToast("No hay preguntas disponibles");
+          return;
+        }
+
+        showQuizQuestion();
+        switchScreen("screen-crew-quiz", type === "trivia" ? "Trivia Experta" : "V o F Trampa");
+      }
+
+      function showQuizQuestion() {
+        clearRotationTimer();
+        state.quizLocked = false;
+        $("quiz-feedback-panel").classList.add("hidden");
+        $("btn-quiz-pass").disabled = false;
+
+        const q = state.quizQueue[state.quizIndex];
+        const member = getActiveMember();
+
+        $("quiz-progress").textContent = `Pregunta ${state.quizIndex + 1} de ${state.quizQueue.length}`;
+        $("quiz-team-badge").textContent = state.teams[state.activeTeamIdx].name;
+        $("quiz-member-badge").textContent = "🎯 Responde: " + member;
+        $("quiz-category").textContent = q.cat;
+        $("quiz-question-text").textContent = q.q;
+
+        const list = $("quiz-options-list");
+        list.innerHTML = "";
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = `<span style="font-weight:900;min-width:24px;">${String.fromCharCode(65 + i)}</span> ${opt}`;
+          btn.onclick = () => answerQuiz(i);
+          list.appendChild(btn);
+        });
+      }
+
+      function answerQuiz(selected) {
+        if (state.quizLocked) return;
+        state.quizLocked = true;
+        $("btn-quiz-pass").disabled = true;
+
+        const q = state.quizQueue[state.quizIndex];
+        const correct = selected === q.correct;
+        const options = $("quiz-options-list").querySelectorAll(".option-btn");
+
+        options.forEach((btn, i) => {
+          if (i === q.correct) btn.classList.add("correct");
+          else if (i === selected) btn.classList.add("wrong");
+          btn.disabled = true;
+        });
+
+        const panel = $("quiz-feedback-panel");
+        panel.classList.remove("hidden", "ok", "err");
+        panel.classList.add(correct ? "ok" : "err");
+        $("quiz-feedback-title").textContent = correct ? "✅ ¡Correcto! +100 pts" : "❌ Incorrecto";
+        $("quiz-feedback-exp").textContent = q.exp || "";
+
+        if (correct) {
+          state.quizRoundScore += 100;
+          addPoints(100);
+          playSuccessChime();
+        } else {
+          playTensionAndPauseMusic();
+        }
+
+        startQuizCountdown();
+      }
+
+      function passQuiz() {
+        if (state.quizLocked) return;
+        state.quizLocked = true;
+        $("btn-quiz-pass").disabled = true;
+
+        const q = state.quizQueue[state.quizIndex];
+        const options = $("quiz-options-list").querySelectorAll(".option-btn");
+        options.forEach((btn, i) => {
+          if (i === q.correct) btn.classList.add("correct");
+          btn.disabled = true;
+        });
+
+        const panel = $("quiz-feedback-panel");
+        panel.classList.remove("hidden", "ok");
+        panel.classList.add("err");
+        $("quiz-feedback-title").textContent = "🤷 Pasado — Respuesta correcta mostrada";
+        $("quiz-feedback-exp").textContent = q.exp || "";
+        playTensionAndPauseMusic();
+        startQuizCountdown();
+      }
+
+      function startQuizCountdown() {
+        let left = 5.0;
+        const fill = $("quiz-countdown-fill");
+        const text = $("quiz-countdown-text");
+        fill.style.width = "100%";
+
+        clearRotationTimer();
+        state.rotationInterval = setInterval(() => {
+          left -= 0.1;
+          fill.style.width = Math.max(0, (left / 5) * 100) + "%";
+          text.textContent = `Siguiente participante en ${left.toFixed(1)}s...`;
+          if (left <= 0) {
+            clearRotationTimer();
+            advanceQuiz();
+          }
+        }, 100);
+      }
+
+      function advanceQuiz() {
+        clearRotationTimer();
+        resumeMusicAfterTension();
+        state.quizIndex++;
+        if (state.quizIndex >= state.quizQueue.length) {
+          showToast(`Ronda terminada. Puntos de la ronda: ${state.quizRoundScore}`);
+          enterCrewHub();
+        } else {
+          showQuizQuestion();
+        }
+      }
+
+      /* VERDAD O RETO */
+      function startTruthDare() {
+        const member = getActiveMember();
+        $("td-player-label").textContent = "Turno de: " + member;
+        $("td-choice-box").classList.remove("hidden");
+        $("td-result-box").classList.add("hidden");
+        switchScreen("screen-truth-dare", "Verdad o Reto");
+      }
+
+      function pickTruthOrDare(isTruth) {
+        const prompts = isTruth ? TRUTH_PROMPTS : DARE_PROMPTS;
+        const prompt = prompts[Math.floor(Math.random() * prompts.length)];
+        $("td-type-badge").textContent = isTruth ? "VERDAD BK" : "RETO EN LOCAL";
+        $("td-prompt-text").textContent = prompt;
+        $("td-choice-box").classList.add("hidden");
+        $("td-result-box").classList.remove("hidden");
+      }
+
+      function finishTruthDare(won) {
+        if (won) {
+          addPoints(100);
+          playSuccessChime();
+          showToast("+100 pts");
+        }
+        enterCrewHub();
+      }
+
+      /* LA MESA PIDE */
+      function startTableGame() {
+        const ch = TABLE_CHALLENGES[Math.floor(Math.random() * TABLE_CHALLENGES.length)];
+        $("table-title").textContent = ch.title;
+        $("table-desc").textContent = ch.desc;
+        $("table-tip").textContent = ch.tip;
+        switchScreen("screen-table-game", "La Mesa Pide");
+        startTimer(45);
+      }
+
+      function finishTable(won) {
+        stopTimer();
+        if (won) {
+          addPoints(150);
+          playSuccessChime();
+          showToast("+150 pts");
+        }
+        enterCrewHub();
+      }
+
+      /* MÍMICA */
+      function startMimic() {
+        $("mimic-step-cover").classList.remove("hidden");
+        $("mimic-step-play").classList.add("hidden");
+        switchScreen("screen-mimic-game", "Mímica BK");
+      }
+
+      function revealMimic() {
+        const word = MIMIC_WORDS[Math.floor(Math.random() * MIMIC_WORDS.length)];
+        $("mimic-secret-word").textContent = word;
+        $("mimic-step-cover").classList.add("hidden");
+        $("mimic-step-play").classList.remove("hidden");
+        startTimer(60);
+      }
+
+      function finishMimic(won) {
+        stopTimer();
+        if (won) {
+          addPoints(100);
+          playSuccessChime();
+          showToast("+100 pts");
+        }
+        enterCrewHub();
+      }
+
+      /* BOMBA */
+      function startBomb() {
+        state.bombScore = 0;
+        $("bomb-counter").textContent = "0";
+        $("bomb-team-name").textContent = state.teams[state.activeTeamIdx].name;
+        const cat = BOMB_CATEGORIES[Math.floor(Math.random() * BOMB_CATEGORIES.length)];
+        $("bomb-category-text").textContent = cat;
+        switchScreen("screen-bomb-game", "Bomba de Categorías");
+        startTimer(60);
+      }
+
+      function bombAdd() {
+        state.bombScore += 25;
+        $("bomb-counter").textContent = state.bombScore;
+        playSuccessChime();
+      }
+
+      function finishBomb() {
+        stopTimer();
+        addPoints(state.bombScore);
+        showToast(`+${state.bombScore} pts sumados`);
+        enterCrewHub();
+      }
+
+      /* PODIO */
+      function showPodium() {
+        const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+        const medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣", "6️⃣"];
+        let html = "";
+        sorted.forEach((t, i) => {
+          html += `
+            <div style="background:#fff;border:2px solid var(--bk-brown);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;">
+              <div style="font-size:1.8rem;">${medals[i] || (i + 1)}</div>
+              <div style="flex:1;">
+                <div style="font-weight:900;font-size:1.15rem;">${t.name}</div>
+                <div style="font-size:0.85rem;opacity:0.85;">${t.members.join(", ")}</div>
+              </div>
+              <div style="font-size:1.4rem;font-weight:900;color:var(--bk-red);">${t.score} pts</div>
+            </div>
+          `;
+        });
+        $("podium-results").innerHTML = html;
+        try { localStorage.removeItem(STORAGE_KEY_SESSION); } catch (e) {}
+        switchScreen("screen-podium", "Podio Final");
+      }
+
+      /* HUDDLE (Reunión 5 Minutos) */
+      function startHuddleSetup() {
+        switchScreen("screen-setup-huddle", "Reunión 5 Minutos");
+      }
+
+      function beginHuddle() {
+        const names = parseNames($("huddle-roster-input").value);
+        if (names.length < 2) {
+          showToast("Ingresa al menos 2 colaboradores");
+          return;
+        }
+        state.huddleAllNames = names;
+        state.huddleRemainingNames = shuffleArray([...names]);
+        nextHuddlePerson();
+        switchScreen("screen-huddle-active", "Reunión 5 Minutos");
+      }
+
+      function nextHuddlePerson() {
+        if (state.huddleRemainingNames.length === 0) {
+          state.huddleRemainingNames = shuffleArray([...state.huddleAllNames]);
+          showToast("¡Nueva ronda de participantes!");
+        }
+        state.huddleCurrentPerson = state.huddleRemainingNames.shift();
+        $("huddle-current-person").textContent = state.huddleCurrentPerson;
+        $("huddle-cycle-count").textContent = "Participantes restantes: " + state.huddleRemainingNames.length;
+
+        const chips = $("huddle-chips");
+        chips.innerHTML = "";
+        state.huddleAllNames.forEach(n => {
+          const span = document.createElement("span");
+          span.className = "chip" + (n === state.huddleCurrentPerson ? "" : (state.huddleRemainingNames.includes(n) ? "" : " done"));
+          if (n === state.huddleCurrentPerson) span.style.background = "var(--bk-yellow)";
+          span.textContent = n;
+          chips.appendChild(span);
+        });
+
+        // Cargar una pregunta automática
+        loadHuddleQuestion();
+      }
+
+      function loadHuddleQuestion() {
+        state.huddleLocked = false;
+        $("huddle-feedback-panel").classList.add("hidden");
+        $("btn-huddle-pass").disabled = false;
+
+        const custom = getCustomQuestions();
+        const pool = [...BASE_TRIVIA, ...BASE_VF, ...custom];
+        const q = pool[Math.floor(Math.random() * pool.length)];
+        state.huddleCurrentQ = q;
+
+        $("huddle-q-cat").textContent = q.cat;
+        $("huddle-q-text").textContent = q.q;
+
+        const list = $("huddle-q-options");
+        list.innerHTML = "";
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = `<span style="font-weight:900;min-width:24px;">${String.fromCharCode(65 + i)}</span> ${opt}`;
+          btn.onclick = () => answerHuddle(i);
+          list.appendChild(btn);
+        });
+      }
+
+      function answerHuddle(selected) {
+        if (state.huddleLocked) return;
+        state.huddleLocked = true;
+        $("btn-huddle-pass").disabled = true;
+
+        const q = state.huddleCurrentQ;
+        const correct = selected === q.correct;
+        const options = $("huddle-q-options").querySelectorAll(".option-btn");
+
+        options.forEach((btn, i) => {
+          if (i === q.correct) btn.classList.add("correct");
+          else if (i === selected) btn.classList.add("wrong");
+          btn.disabled = true;
+        });
+
+        const panel = $("huddle-feedback-panel");
+        panel.classList.remove("hidden", "ok", "err");
+        panel.classList.add(correct ? "ok" : "err");
+        $("huddle-feedback-title").textContent = correct ? "✅ ¡Correcto!" : "❌ Incorrecto";
+        $("huddle-feedback-exp").textContent = q.exp || "";
+
+        if (correct) playSuccessChime();
+        else playTensionAndPauseMusic();
+
+        startHuddleCountdown();
+      }
+
+      function passHuddle() {
+        if (state.huddleLocked) return;
+        state.huddleLocked = true;
+        $("btn-huddle-pass").disabled = true;
+
+        const q = state.huddleCurrentQ;
+        const options = $("huddle-q-options").querySelectorAll(".option-btn");
+        options.forEach((btn, i) => {
+          if (i === q.correct) btn.classList.add("correct");
+          btn.disabled = true;
+        });
+
+        const panel = $("huddle-feedback-panel");
+        panel.classList.remove("hidden", "ok");
+        panel.classList.add("err");
+        $("huddle-feedback-title").textContent = "🤷 Pasado";
+        $("huddle-feedback-exp").textContent = q.exp || "";
+        playTensionAndPauseMusic();
+        startHuddleCountdown();
+      }
+
+      function startHuddleCountdown() {
+        let left = 5.0;
+        const fill = $("huddle-countdown-fill");
+        const text = $("huddle-countdown-text");
+        fill.style.width = "100%";
+
+        clearRotationTimer();
+        state.rotationInterval = setInterval(() => {
+          left -= 0.1;
+          fill.style.width = Math.max(0, (left / 5) * 100) + "%";
+          text.textContent = `Siguiente colaborador en ${left.toFixed(1)}s...`;
+          if (left <= 0) {
+            clearRotationTimer();
+            resumeMusicAfterTension();
+            nextHuddlePerson();
+          }
+        }, 100);
+      }
+
+      /* CUSTOM QUESTIONS */
+      function openEditor() {
+        $("modal-editor").classList.remove("hidden");
+        updateCustomCount();
+      }
+
+      function closeEditor() {
+        $("modal-editor").classList.add("hidden");
+      }
+
+      function updateCustomCount() {
+        const count = getCustomQuestions().length;
+        $("custom-count-info").textContent = count > 0 ? `Tienes ${count} pregunta(s) personalizada(s) guardada(s)` : "Aún no hay preguntas personalizadas";
+      }
+
+      function saveCustomQuestion() {
+        const type = $("custom-q-type").value;
+        const cat = $("custom-q-cat").value.trim() || "Local";
+        const text = $("custom-q-text").value.trim();
+        const exp = $("custom-q-exp").value.trim();
+
+        if (!text) {
+          showToast("Escribe el enunciado de la pregunta");
+          return;
+        }
+
+        let q = { type, cat, q: text, exp, options: [], correct: 0 };
+
+        if (type === "trivia") {
+          q.options = [
+            $("custom-opt-0").value.trim(),
+            $("custom-opt-1").value.trim(),
+            $("custom-opt-2").value.trim(),
+            $("custom-opt-3").value.trim()
+          ];
+          if (q.options.some(o => !o)) {
+            showToast("Completa las 4 alternativas");
+            return;
+          }
+          q.correct = parseInt($("custom-trivia-correct").value, 10);
+        } else {
+          q.options = ["Verdadero", "Falso"];
+          q.correct = parseInt($("custom-vf-correct").value, 10);
+        }
+
+        const list = getCustomQuestions();
+        list.push(q);
+        try {
+          localStorage.setItem(STORAGE_KEY_CUSTOM_Q, JSON.stringify(list));
+        } catch (e) {}
+        showToast("✅ Pregunta guardada en la tablet");
+        updateCustomCount();
+
+        // limpiar campos
+        $("custom-q-text").value = "";
+        $("custom-q-exp").value = "";
+        $("custom-opt-0").value = "";
+        $("custom-opt-1").value = "";
+        $("custom-opt-2").value = "";
+        $("custom-opt-3").value = "";
+      }
+
+      /* EVENT LISTENERS */
+      function bindEvents() {
+        // Header
+        $("btn-music").onclick = toggleMusic;
+        $("btn-t-minus").onclick = () => adjustTimer(-10);
+        $("btn-t-plus").onclick = () => adjustTimer(10);
+        $("btn-timer-toggle").onclick = () => {
+          if (state.timerRunning) stopTimer();
+          else startTimer();
+        };
+        $("btn-t-reset").onclick = resetTimer;
+        $("btn-open-editor").onclick = openEditor;
+        $("btn-fullscreen").onclick = () => {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+          else document.exitFullscreen();
+        };
+        $("btn-go-home").onclick = goHome;
+
+        // Menú
+        $("btn-start-crew").onclick = () => {
+          $("crew-step-1").classList.remove("hidden");
+          $("crew-step-2").classList.add("hidden");
+          switchScreen("screen-setup-crew", "Configurar Crew");
+        };
+        $("btn-start-huddle").onclick = startHuddleSetup;
+        $("btn-restore-session").onclick = () => {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              state.teams = parsed.teams;
+              state.activeTeamIdx = parsed.activeTeamIdx || 0;
+              enterCrewHub();
+            }
+          } catch (e) {}
+        };
+
+        // Setup Crew
+        $("crew-roster-input").oninput = () => {
+          const n = parseNames($("crew-roster-input").value).length;
+          $("crew-count-preview").textContent = n + " colaboradores";
+        };
+        $("btn-fill-crew").onclick = () => {
+          $("crew-roster-input").value = "Camila Rojas\nSebastián Muñoz\nValentina Soto\nMatías Díaz\nFrancisca López\nDiego Vargas\nJaviera Núñez\nTomás Reyes";
+          $("crew-roster-input").dispatchEvent(new Event("input"));
+        };
+        $("btn-shuffle-teams").onclick = shuffleCrewTeams;
+        $("btn-reshuffle-teams").onclick = shuffleCrewTeams;
+        $("btn-confirm-teams").onclick = () => {
+          state.teams.forEach((t, i) => {
+            const input = $("team-name-input-" + i);
+            if (input && input.value.trim()) t.name = input.value.trim();
+          });
+          state.activeTeamIdx = 0;
+          enterCrewHub();
+        };
+
+        // Hub
+        $("btn-game-trivia").onclick = () => startQuiz("trivia");
+        $("btn-game-vf").onclick = () => startQuiz("vf");
+        $("btn-game-td").onclick = startTruthDare;
+        $("btn-game-table").onclick = startTableGame;
+        $("btn-game-mimic").onclick = startMimic;
+        $("btn-game-bomb").onclick = startBomb;
+        $("btn-skip-team").onclick = nextTeam;
+        $("btn-show-podium").onclick = showPodium;
+
+        // Quiz
+        $("btn-quiz-pass").onclick = passQuiz;
+        $("btn-quiz-advance-now").onclick = advanceQuiz;
+
+        // Truth/Dare
+        $("btn-pick-truth").onclick = () => pickTruthOrDare(true);
+        $("btn-pick-dare").onclick = () => pickTruthOrDare(false);
+        $("btn-td-win").onclick = () => finishTruthDare(true);
+        $("btn-td-lose").onclick = () => finishTruthDare(false);
+
+        // Table
+        $("btn-table-win").onclick = () => finishTable(true);
+        $("btn-table-lose").onclick = () => finishTable(false);
+
+        // Mimic
+        $("btn-mimic-reveal").onclick = revealMimic;
+        $("btn-mimic-win").onclick = () => finishMimic(true);
+        $("btn-mimic-lose").onclick = () => finishMimic(false);
+
+        // Bomb
+        $("btn-bomb-add").onclick = bombAdd;
+        $("btn-bomb-finish").onclick = finishBomb;
+
+        // Huddle
+        $("btn-fill-huddle").onclick = () => {
+          $("huddle-roster-input").value = "Camila\nSebastián\nValentina\nMatías\nFrancisca\nDiego";
+        };
+        $("btn-begin-huddle").onclick = beginHuddle;
+        $("btn-huddle-next-quiz").onclick = loadHuddleQuestion;
+        $("btn-huddle-mimic").onclick = () => {
+          state.isHuddleSubgame = true;
+          startMimic();
+        };
+        $("btn-huddle-table").onclick = () => {
+          state.isHuddleSubgame = true;
+          startTableGame();
+        };
+        $("btn-huddle-pass").onclick = passHuddle;
+        $("btn-huddle-advance-now").onclick = () => {
+          clearRotationTimer();
+          resumeMusicAfterTension();
+          nextHuddlePerson();
+        };
+
+        // Podium
+        $("btn-podium-finish").onclick = goHome;
+
+        // Editor
+        $("btn-close-editor").onclick = closeEditor;
+        $("custom-q-type").onchange = () => {
+          const isTrivia = $("custom-q-type").value === "trivia";
+          $("custom-trivia-fields").classList.toggle("hidden", !isTrivia);
+          $("custom-vf-fields").classList.toggle("hidden", isTrivia);
+        };
+        $("btn-save-custom-q").onclick = saveCustomQuestion;
+      }
+
+      // Inicio
+      bindEvents();
+      renderTimer();
+      checkSavedSession();
+    })();
+  </script>
+</body>
+</html>
