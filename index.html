@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BK PLAY • Chile Crew Edition</title>
+  <style>
+    :root {
+      --bk-brown: #502314;
+      --bk-brown-dark: #38170c;
+      --bk-cream: #F5EBDC;
+      --bk-cream-light: #FFFBF5;
+      --bk-red: #D62300;
+      --bk-red-dark: #B01C00;
+      --bk-orange: #FF8732;
+      --bk-yellow: #FFAA00;
+      --bk-green: #198754;
+      --bk-blue: #0D6EFD;
+      --bk-purple: #6F42C1;
+      --shadow-sm: 0 2px 6px rgba(80, 35, 20, 0.12);
+      --shadow-md: 0 6px 18px rgba(80, 35, 20, 0.18);
+      --shadow-lg: 0 12px 28px rgba(80, 35, 20, 0.24);
+      --radius-md: 14px;
+      --radius-lg: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bk-cream);
+      color: var(--bk-brown);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* HUD SUPERIOR */
+    header {
+      background-color: var(--bk-brown);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      background: linear-gradient(135deg, var(--bk-orange), var(--bk-red));
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.25rem;
+      padding: 6px 14px;
+      border-radius: 12px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 3px 0 var(--bk-brown-dark);
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #FFE0A3;
+    }
+
+    .hud-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-pill {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 170, 0, 0.45);
+      border-radius: 12px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--bk-yellow);
+      min-width: 56px;
+      text-align: center;
+    }
+
+    .timer-display.danger {
+      color: #FF5C5C;
+      animation: pulse 0.8s infinite;
+    }
+
+    /* BOTONES GENERALES */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-hud {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+    }
+
+    .btn-hud:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-hud.music-on {
+      background: var(--bk-green);
+      color: #fff;
+    }
+
+    .btn-hud.danger {
+      background: var(--bk-red);
+    }
+
+    .btn-mini {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      color: #fff;
+      border-radius: 6px;
+    }
+
+    .btn-primary {
+      background-color: var(--bk-red);
+      color: #fff;
+      padding: 14px 20px;
+      font-size: 1.05rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 0 var(--bk-red-dark);
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--bk-red-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--bk-orange);
+      color: #fff;
+      padding: 14px 20px;
+      font-size: 1.05rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 0 #C96014;
+      width: 100%;
+    }
+
+    .btn-success {
+      background-color: var(--bk-green);
+      color: #fff;
+      padding: 14px 20px;
+      font-size: 1.05rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 0 #115E3A;
+      width: 100%;
+    }
+
+    .btn-brown {
+      background-color: var(--bk-brown);
+      color: #fff;
+      padding: 13px 18px;
+      font-size: 1rem;
+      border-radius: var(--radius-md);
+      width: 100%;
+    }
+
+    .btn-outline {
+      background-color: var(--bk-cream-light);
+      color: var(--bk-brown);
+      border: 2px solid var(--bk-brown);
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-pass {
+      background-color: #6C757D;
+      color: #fff;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      border-radius: var(--radius-md);
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    /* CONTENEDOR Y TARJETAS */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background-color: var(--bk-cream-light);
+      border: 3px solid var(--bk-brown);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1, h2, h3, h4 {
+      margin-top: 0;
+    }
+
+    .title-hero {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--bk-red);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .desc-box {
+      background: #FFF3E0;
+      border: 2px dashed var(--bk-orange);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .mode-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 22px 16px;
+      gap: 6px;
+    }
+
+    .mode-btn .icon {
+      font-size: 2.3rem;
+    }
+
+    .mode-btn .sub {
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    /* FORMULARIOS */
+    label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    textarea, select, input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--bk-brown);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #fff;
+      color: var(--bk-brown);
+    }
+
+    textarea:focus, select:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--bk-red);
+    }
+
+    /* EQUIPOS POST-SORTEO */
+    .team-edit-card {
+      background: #fff;
+      border: 2px solid var(--bk-brown);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .member-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--bk-cream);
+      border: 1px solid var(--bk-brown);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .chip.done {
+      background: #D1E7DD;
+      border-color: var(--bk-green);
+      color: #0F5132;
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+
+    /* MARCADOR SUPERIOR CREW */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .score-card {
+      background: var(--bk-brown);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 3px solid transparent;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .score-card.active {
+      border-color: var(--bk-yellow);
+      background: var(--bk-red);
+      transform: translateY(-2px);
+    }
+
+    .score-card .t-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .score-card .t-pts {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--bk-yellow);
+    }
+
+    .score-card .t-members {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* OPCIONES DE TRIVIA / V-F */
+    .question-box {
+      background: #FFF4E4;
+      border: 2px solid var(--bk-orange);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+
+    .cat-badge {
+      display: inline-block;
+      background: var(--bk-brown);
+      color: var(--bk-yellow);
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 1.22rem;
+      font-weight: 900;
+      line-height: 1.38;
+      margin: 0;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      color: var(--bk-brown);
+      border: 2px solid var(--bk-brown);
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 14px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #FFEAD1;
+    }
+
+    .option-btn.correct {
+      background: #D1E7DD !important;
+      border-color: var(--bk-green) !important;
+      color: #0F5132 !important;
+    }
+
+    .option-btn.wrong {
+      background: #F8D7DA !important;
+      border-color: var(--bk-red) !important;
+      color: #842029 !important;
+    }
+
+    /* CAJA DE FEEDBACK + BARRA 5 SEGUNDOS */
+    .feedback-panel {
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      border: 2px solid;
+    }
+
+    .feedback-panel.ok {
+      background: #D1E7DD;
+      border-color: var(--bk-green);
+      color: #0F5132;
+    }
+
+    .feedback-panel.err {
+      background: #F8D7DA;
+      border-color: var(--bk-red);
+      color: #842029;
+    }
+
+    .countdown-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .countdown-fill {
+      height: 100%;
+      background: var(--bk-brown);
+      width: 100%;
+      transition: width 0.1s linear;
+    }
+
+    /* NOTIFICACIÓN TOAST NO BLOQUEANTE */
+    #toast-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bk-brown);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow-lg);
+      z-index: 999;
+      border: 2px solid var(--bk-yellow);
+      max-width: 92%;
+      text-align: center;
+    }
+
+    /* MODAL EDITOR DE PREGUNTAS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 500;
+    }
+
+    .modal-box {
+      background: var(--bk-cream-light);
+      border: 3px solid var(--bk-brown);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR / HUD -->
+  <header>
+    <div class="brand-box">
+      <div class="brand-logo">👑 BK PLAY</div>
+      <div class="brand-sub" id="hud-status">Chile • Menú Principal</div>
+    </div>
+
+    <div class="hud-controls">
+      <button id="btn-music" class="btn-hud" onclick="toggleMusic()">🎵 Música: OFF</button>
+
+      <div class="timer-pill">
+        <span style="font-size:0.75rem;font-weight:800;color:#FFE0A3;">⏱️</span>
+        <span id="timer-display" class="timer-display">01:00</span>
+        <button class="btn-mini" style="background:#B01C00;" onclick="adjustTimer(-10)">-10s</button>
+        <button class="btn-mini" style="background:#198754;" onclick="adjustTimer(10)">+10s</button>
+        <button id="btn-timer-toggle" class="btn-mini" style="background:#0D6EFD;" onclick="toggleTimer()">Iniciar</button>
+        <button class="btn-mini" style="background:#6C757D;" onclick="resetTimer()">↺</button>
+      </div>
+
+      <button class="btn-hud" onclick="openEditorModal()" title="Agregar preguntas del local">⚙️ Preguntas</button>
+      <button class="btn-hud" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+      <button class="btn-hud danger" onclick="goHome()">🏠 Menú</button>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main>
+
+    <!-- 1. PANTALLA DE INICIO -->
+    <section id="screen-menu" class="card" style="max-width:740px;">
+      <h1 class="title-hero">¡Bienvenido a BK PLAY! 🍔👑</h1>
+      <div class="desc-box">
+        <strong>¿Qué es BK PLAY?</strong><br>
+        Es la plataforma interactiva para los locales de <strong>Burger King Chile</strong>, diseñada para potenciar el aprendizaje en equipo y la energía del turno desde la tablet del restaurante:
+        <ul style="margin:8px 0 0 18px;padding:0;">
+          <li><strong>Crew Meeting:</strong> Arma hasta 6 equipos aleatorios y equitativos, ponles nombre y compite en 6 dinámicas con preguntas técnicas reales de operación, armado e inocuidad (RSA).</li>
+          <li><strong>Reunión de 5 Minutos:</strong> Carga la dotación del turno y gira la ruleta sin repeticiones para responder preguntas relámpago, charadas o retos en el local.</li>
+        </ul>
+      </div>
+
+      <div id="restore-session-box" class="hidden" style="margin-bottom:14px;">
+        <button class="btn-outline" style="width:100%;font-weight:800;border-color:var(--bk-green);color:var(--bk-green);" onclick="restoreSavedSession()">
+          ♻️ Continuar Crew Meeting guardado anteriormente
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <button class="btn-primary mode-btn" onclick="openCrewSetup()">
+          <span class="icon">👥</span>
+          <span>Crew Meeting</span>
+          <span class="sub">Hasta 6 equipos • 6 juegos • Podio final</span>
+        </button>
+        <button class="btn-secondary mode-btn" onclick="openHuddleSetup()">
+          <span class="icon">⚡</span>
+          <span>Reunión de 5 Minutos</span>
+          <span class="sub">Dotación en turno • Ruleta • Exprés</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. CONFIGURACIÓN CREW MEETING -->
+    <section id="screen-setup-crew" class="card hidden" style="max-width:680px;">
+      <h2 style="text-align:center;font-weight:900;">⚙️ Configurar Crew Meeting</h2>
+
+      <div id="crew-step-1">
+        <div style="margin-bottom:14px;">
+          <label for="crew-roster-input">1. Dotación del Crew Meeting (un colaborador por línea o separado por comas):</label>
+          <textarea id="crew-roster-input" rows="5" placeholder="Ej:&#10;Camila Rojas&#10;Sebastián Muñoz&#10;Valentina Soto&#10;Matías Díaz&#10;Francisca Silva&#10;Ignacio Pérez"></textarea>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;">
+            <button type="button" class="btn-outline" style="padding:6px 12px;font-size:0.8rem;" onclick="fillSampleCrew()">📋 Cargar dotación de ejemplo</button>
+            <span id="crew-count-preview" style="font-size:0.82rem;font-weight:800;align-self:center;">0 colaboradores</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:18px;">
+          <label for="crew-teams-count">2. Cantidad de grupos (reparto equitativo automático):</label>
+          <select id="crew-teams-count">
+            <option value="2">2 Equipos</option>
+            <option value="3">3 Equipos</option>
+            <option value="4" selected>4 Equipos</option>
+            <option value="5">5 Equipos</option>
+            <option value="6">6 Equipos</option>
+          </select>
+        </div>
+
+        <button class="btn-success" onclick="shuffleCrewTeams()">🎲 Sortear Equipos Equitativamente</button>
+      </div>
+
+      <!-- PASO 2: EDITAR NOMBRES POST-SORTEO -->
+      <div id="crew-step-2" class="hidden">
+        <p style="font-size:0.92rem;font-weight:700;margin-bottom:12px;">
+          ✅ ¡Equipos armados! Puedes personalizar el nombre de cada grupo o volver a sortear antes de empezar:
+        </p>
+        <div id="teams-edit-list"></div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <button class="btn-outline" onclick="shuffleCrewTeams()">🔄 Re-sortear Integrantes</button>
+          <button class="btn-primary" onclick="confirmCrewTeams()">🚀 ¡Listo, a Jugar!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HUB PRINCIPAL DE CREW MEETING -->
+    <section id="screen-crew-hub" class="hidden" style="width:100%;">
+      <div id="scoreboard-grid" class="scoreboard"></div>
+
+      <div class="card">
+        <div style="background:#FFF3E0;border:2px solid var(--bk-orange);border-radius:16px;padding:14px;text-align:center;margin-bottom:18px;">
+          <div style="font-size:0.8rem;font-weight:900;text-transform:uppercase;color:var(--bk-red);">Turno Activo</div>
+          <h2 id="hub-active-team" style="font-size:1.75rem;font-weight:900;margin:4px 0;">Equipo Whopper</h2>
+          <div id="hub-active-members" style="font-size:0.88rem;font-weight:700;color:#6E3B28;">Integrantes: -</div>
+        </div>
+
+        <h3 style="text-align:center;font-weight:900;margin-bottom:14px;">Elige la dinámica para este turno:</h3>
+
+        <div class="grid-3">
+          <button class="btn-primary mode-btn" style="background:#3B5BDB;box-shadow:0 4px 0 #263E9E;" onclick="startCrewRound('trivia')">
+            <span class="icon">🧠</span>
+            <span>Trivia Experta BK</span>
+            <span class="sub">7 preguntas difíciles • 100 pts c/u</span>
+          </button>
+
+          <button class="btn-primary mode-btn" style="background:#D62300;box-shadow:0 4px 0 #991900;" onclick="startCrewRound('vf')">
+            <span class="icon">⚡</span>
+            <span>V o F Trampa</span>
+            <span class="sub">7 afirmaciones técnicas • 100 pts c/u</span>
+          </button>
+
+          <button class="btn-primary mode-btn" style="background:#E8590C;box-shadow:0 4px 0 #A83E05;" onclick="startTruthOrDare()">
+            <span class="icon">🔥</span>
+            <span>Verdad o Reto BK</span>
+            <span class="sub">Confesión de turno o desafío rápido</span>
+          </button>
+
+          <button class="btn-primary mode-btn" style="background:#198754;box-shadow:0 4px 0 #105937;" onclick="startTableGame(false)">
+            <span class="icon">🛎️</span>
+            <span>La Mesa Pide</span>
+            <span class="sub">Insumos del local • +150 pts</span>
+          </button>
+
+          <button class="btn-primary mode-btn" style="background:#6F42C1;box-shadow:0 4px 0 #4B2A87;" onclick="startMimicGame(false)">
+            <span class="icon">🎭</span>
+            <span>Mímica BK</span>
+            <span class="sub">Actúa sin hablar • +100 pts</span>
+          </button>
+
+          <button class="btn-primary mode-btn" style="background:#0CA678;box-shadow:0 4px 0 #086E4F;" onclick="startBombGame()">
+            <span class="icon">💣</span>
+            <span>Bomba de Categorías</span>
+            <span class="sub">Cadena rápida • 25 pts por acierto</span>
+          </button>
+        </div>
+
+        <div style="margin-top:18px;border-top:2px dashed #D7C2AE;padding-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-outline" style="flex:1;" onclick="skipTeamTurn()">⏭️ Pasar turno al siguiente equipo</button>
+          <button class="btn-brown" style="flex:1;" onclick="showPodium()">🏆 Finalizar y Ver Podio</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. JUEGO: TRIVIA EXPERTA Y V/F TRAMPA (CREW MEETING) -->
+    <section id="screen-crew-quiz" class="card hidden" style="max-width:720px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:2px solid #E5D4C3;padding-bottom:10px;">
+        <span id="quiz-progress" style="font-weight:900;font-size:0.95rem;">Pregunta 1 de 7</span>
+        <span id="quiz-team-badge" style="background:var(--bk-red);color:#fff;padding:4px 12px;border-radius:20px;font-size:0.85rem;font-weight:800;">Equipo</span>
+        <span id="quiz-member-badge" style="background:var(--bk-yellow);color:var(--bk-brown);padding:4px 12px;border-radius:20px;font-size:0.88rem;font-weight:900;">🎯 Responde: -</span>
+      </div>
+
+      <div class="question-box">
+        <span id="quiz-category" class="cat-badge">Categoría</span>
+        <p id="quiz-question-text" class="question-text">Pregunta...</p>
+      </div>
+
+      <div id="quiz-options-list"></div>
+
+      <button id="btn-quiz-pass" class="btn-pass" onclick="handleCrewQuizAnswer(-1)">
+        🤷 No sé / Pasar (Ver respuesta correcta)
+      </button>
+
+      <!-- PANEL DE RETROALIMENTACIÓN 5 SEGUNDOS -->
+      <div id="quiz-feedback-panel" class="feedback-panel hidden">
+        <div id="quiz-feedback-title" style="font-weight:900;font-size:1.05rem;margin-bottom:4px;"></div>
+        <div id="quiz-feedback-exp" style="font-size:0.92rem;line-height:1.4;"></div>
+        <div class="countdown-track">
+          <div id="quiz-countdown-fill" class="countdown-fill"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <span id="quiz-countdown-text" style="font-size:0.82rem;font-weight:800;">Siguiente participante en 5.0s...</span>
+          <button class="btn-brown" style="width:auto;padding:8px 14px;font-size:0.85rem;" onclick="advanceCrewQuizNow()">Saltar ahora ⏭️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. JUEGO: VERDAD O RETO BK -->
+    <section id="screen-truth-dare" class="card hidden" style="max-width:660px;text-align:center;">
+      <span class="cat-badge">🔥 Verdad o Reto • Burger King Chile</span>
+      <h2 id="td-player-label" style="font-size:1.6rem;font-weight:900;color:var(--bk-red);margin-bottom:14px;">Turno de: -</h2>
+
+      <div id="td-choice-box" class="grid-2">
+        <button class="btn-primary mode-btn" style="background:#0D6EFD;box-shadow:0 4px 0 #084298;" onclick="pickTruthOrDare('verdad')">
+          <span class="icon">💬</span>
+          <span>VERDAD BK</span>
+          <span class="sub">Pregunta honesta de operación o turno</span>
+        </button>
+        <button class="btn-primary mode-btn" style="background:#D62300;box-shadow:0 4px 0 #8F1700;" onclick="pickTruthOrDare('reto')">
+          <span class="icon">⚡</span>
+          <span>RETO EN LOCAL</span>
+          <span class="sub">Desafío rápido en estación o sala</span>
+        </button>
+      </div>
+
+      <div id="td-result-box" class="hidden">
+        <div class="question-box" style="text-align:left;">
+          <span id="td-type-badge" class="cat-badge">VERDAD</span>
+          <p id="td-prompt-text" class="question-text"></p>
+        </div>
+        <div class="grid-2" style="margin-top:14px;">
+          <button class="btn-success" onclick="finishTruthOrDare(true)">✅ ¡Cumplido! (+100 pts)</button>
+          <button class="btn-pass" style="margin-top:0;" onclick="finishTruthOrDare(false)">❌ No cumplido (0 pts)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. JUEGO: LA MESA PIDE (CREW Y 5 MINUTOS) -->
+    <section id="screen-table-game" class="card hidden" style="max-width:660px;text-align:center;">
+      <span class="cat-badge" style="background:var(--bk-green);color:#fff;">🛎️ La Mesa Pide • Local BK Chile</span>
+      <h2 id="table-title" style="font-size:1.7rem;font-weight:900;color:var(--bk-brown);margin:10px 0;">¡La mesa pide!</h2>
+      <p id="table-desc" style="font-size:1.1rem;font-weight:600;line-height:1.45;margin-bottom:14px;"></p>
+      <div class="desc-box" style="background:#E8F5E9;border-color:var(--bk-green);">
+        <strong>💡 Estándar Operativo BK:</strong> <span id="table-tip"></span>
+      </div>
+      <div class="grid-2">
+        <button id="btn-table-win" class="btn-success" onclick="finishTableGame(true)">✅ ¡Lo trajeron! (+150 pts)</button>
+        <button class="btn-pass" style="margin-top:0;" onclick="finishTableGame(false)">⏱️ Tiempo agotado / Volver</button>
+      </div>
+    </section>
+
+    <!-- 7. JUEGO: MÍMICA / CHARADAS BK (CREW Y 5 MINUTOS) -->
+    <section id="screen-mimic-game" class="card hidden" style="max-width:640px;text-align:center;">
+      <span class="cat-badge" style="background:var(--bk-purple);color:#fff;">🎭 Mímica / Charadas BK</span>
+
+      <div id="mimic-step-cover">
+        <h2 style="font-size:1.6rem;font-weight:900;margin:12px 0;">🙈 ¡Solo para el actor!</h2>
+        <p style="font-size:1rem;font-weight:600;margin-bottom:18px;">
+          Pasa la tablet al integrante que va a actuar. Recuerda: <strong>no se puede hablar ni hacer sonidos</strong>.
+        </p>
+        <button class="btn-primary" style="background:var(--bk-purple);box-shadow:0 4px 0 #4A2885;" onclick="revealMimicSecret()">
+          👀 Mostrar Concepto Secreto
+        </button>
+      </div>
+
+      <div id="mimic-step-play" class="hidden">
+        <div class="question-box" style="text-align:center;border-style:dashed;">
+          <span class="cat-badge">Concepto a Representar</span>
+          <p id="mimic-secret-word" style="font-size:2rem;font-weight:900;color:var(--bk-red);margin:8px 0;"></p>
+        </div>
+        <div class="grid-2" style="margin-top:14px;">
+          <button id="btn-mimic-win" class="btn-success" onclick="finishMimicGame(true)">🎉 ¡Adivinaron! (+100 pts)</button>
+          <button class="btn-pass" style="margin-top:0;" onclick="finishMimicGame(false)">❌ No adivinaron</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. JUEGO: BOMBA DE CATEGORÍAS BK -->
+    <section id="screen-bomb-game" class="card hidden" style="max-width:660px;text-align:center;">
+      <span class="cat-badge" style="background:#0CA678;color:#fff;">💣 Bomba de Categorías BK</span>
+      <h2 id="bomb-team-name" style="font-size:1.3rem;font-weight:900;color:var(--bk-red);margin-top:8px;">Equipo</h2>
+      <div class="question-box">
+        <span class="cat-badge">Nombren por turnos sin repetir:</span>
+        <p id="bomb-category-text" class="question-text"></p>
+      </div>
+
+      <div style="margin:16px 0;">
+        <div style="font-size:0.85rem;font-weight:800;">Aciertos válidos en cadena:</div>
+        <div id="bomb-counter" style="font-size:3.2rem;font-weight:900;color:var(--bk-red);">0</div>
+        <button class="btn-success" style="max-width:300px;margin:0 auto;font-size:1.2rem;" onclick="addBombPoint()">
+          ➕ ¡Correcto! (+25 pts)
+        </button>
+      </div>
+
+      <button class="btn-brown" onclick="finishBombGame()">💥 Finalizar Ronda y Sumar Puntos</button>
+    </section>
+
+    <!-- 9. CONFIGURACIÓN REUNIÓN DE 5 MINUTOS -->
+    <section id="screen-setup-huddle" class="card hidden" style="max-width:640px;">
+      <h2 style="text-align:center;font-weight:900;">⚡ Reunión de 5 Minutos</h2>
+      <p style="font-size:0.92rem;font-weight:600;text-align:center;margin-bottom:14px;">
+        Ingresa los nombres de quienes están en este turno para sortear participación rápida sin repetir:
+      </p>
+      <textarea id="huddle-roster-input" rows="5" placeholder="Ej:&#10;Camila&#10;Sebastián&#10;Valentina&#10;Matías&#10;Francisca"></textarea>
+      <div style="margin:8px 0 16px;">
+        <button type="button" class="btn-outline" style="padding:6px 12px;font-size:0.8rem;" onclick="fillSampleHuddle()">📋 Cargar turno de ejemplo</button>
+      </div>
+      <button class="btn-secondary" onclick="startHuddleSession()">🚀 Iniciar Dinámica de 5 Minutos</button>
+    </section>
+
+    <!-- 10. PANTALLA ACTIVA REUNIÓN DE 5 MINUTOS -->
+    <section id="screen-huddle-active" class="card hidden" style="max-width:720px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <span class="cat-badge" style="margin:0;">⚡ Reunión de 5 Minutos • Turno Activo</span>
+        <span id="huddle-cycle-count" style="font-size:0.82rem;font-weight:800;">Participantes restantes: 0</span>
+      </div>
+
+      <!-- Chips de dotación -->
+      <div id="huddle-chips" class="member-chips" style="margin-bottom:14px;"></div>
+
+      <!-- Participante sorteado -->
+      <div style="background:#FFF3E0;border:2px solid var(--bk-orange);border-radius:16px;padding:14px;text-align:center;margin-bottom:14px;">
+        <div style="font-size:0.78rem;font-weight:900;text-transform:uppercase;color:#8A4519;">Participante en Turno</div>
+        <div id="huddle-current-person" style="font-size:1.95rem;font-weight:900;color:var(--bk-red);margin:4px 0;">-</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn-outline" style="padding:7px 12px;font-size:0.82rem;" onclick="nextHuddlePerson('quiz')">🧠 Pregunta Relámpago</button>
+          <button class="btn-outline" style="padding:7px 12px;font-size:0.82rem;" onclick="startMimicGame(true)">🎭 Charada Exprés</button>
+          <button class="btn-outline" style="padding:7px 12px;font-size:0.82rem;" onclick="startTableGame(true)">🛎️ Mesa Pide Exprés</button>
+        </div>
+      </div>
+
+      <!-- Contenedor de pregunta relámpago -->
+      <div id="huddle-quiz-area">
+        <div class="question-box">
+          <span id="huddle-q-cat" class="cat-badge">Inocuidad & Estándares</span>
+          <p id="huddle-q-text" class="question-text">Cargando pregunta...</p>
+        </div>
+
+        <div id="huddle-q-options"></div>
+
+        <button id="btn-huddle-pass" class="btn-pass" onclick="handleHuddleAnswer(-1)">
+          🤷 No sé / Pasar (Ver respuesta correcta)
+        </button>
+
+        <!-- Feedback 5.0 segundos en 5 Minutos -->
+        <div id="huddle-feedback-panel" class="feedback-panel hidden">
+          <div id="huddle-feedback-title" style="font-weight:900;font-size:1.05rem;margin-bottom:4px;"></div>
+          <div id="huddle-feedback-exp" style="font-size:0.92rem;line-height:1.4;"></div>
+          <div class="countdown-track">
+            <div id="huddle-countdown-fill" class="countdown-fill"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <span id="huddle-countdown-text" style="font-size:0.82rem;font-weight:800;">Siguiente colaborador en 5.0s...</span>
+            <button class="btn-brown" style="width:auto;padding:8px 14px;font-size:0.85rem;" onclick="advanceHuddleNow()">Siguiente ahora ⏭️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. PODIO FINAL -->
+    <section id="screen-podium" class="card hidden" style="max-width:680px;text-align:center;">
+      <h1 class="title-hero">🏆 ¡Podio Final BK PLAY! 👑</h1>
+      <p style="font-weight:700;margin-bottom:18px;">¡Tremenda jornada de equipo! Así quedaron las posiciones:</p>
+      <div id="podium-results" style="text-align:left;margin-bottom:20px;"></div>
+      <button class="btn-primary" onclick="clearSavedSessionAndHome()">🔄 Finalizar y Volver al Menú</button>
+    </section>
+
+  </main>
+
+  <!-- MODAL EDITOR DE PREGUNTAS DEL LOCAL -->
+  <div id="modal-editor" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-weight:900;">⚙️ Agregar Pregunta del Local</h3>
+        <button class="btn-hud danger" onclick="closeEditorModal()">✕</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label>Tipo de pregunta:</label>
+        <select id="custom-q-type" onchange="toggleCustomOptions()">
+          <option value="trivia">Trivia (4 alternativas)</option>
+          <option value="vf">Verdadero o Falso</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label>Categoría (ej. Meta del Mes, Promoción Chile, Inocuidad):</label>
+        <input type="text" id="custom-q-cat" placeholder="Ej: Operación Local" />
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label>Enunciado de la pregunta:</label>
+        <textarea id="custom-q-text" rows="2" placeholder="Escribe aquí la pregunta o afirmación..."></textarea>
+      </div>
+
+      <div id="custom-trivia-fields">
+        <label>Alternativas (marca cuál es la correcta):</label>
+        <input type="text" id="custom-opt-0" placeholder="Opción A" style="margin-bottom:6px;" />
+        <input type="text" id="custom-opt-1" placeholder="Opción B" style="margin-bottom:6px;" />
+        <input type="text" id="custom-opt-2" placeholder="Opción C" style="margin-bottom:6px;" />
+        <input type="text" id="custom-opt-3" placeholder="Opción D" style="margin-bottom:8px;" />
+        <label>Respuesta Correcta:</label>
+        <select id="custom-trivia-correct" style="margin-bottom:10px;">
+          <option value="0">Opción A</option>
+          <option value="1">Opción B</option>
+          <option value="2">Opción C</option>
+          <option value="3">Opción D</option>
+        </select>
+      </div>
+
+      <div id="custom-vf-fields" class="hidden" style="margin-bottom:10px;">
+        <label>Respuesta Correcta:</label>
+        <select id="custom-vf-correct">
+          <option value="0">Verdadero</option>
+          <option value="1">Falso</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label>Explicación breve (se leerá durante los 5 segundos):</label>
+        <input type="text" id="custom-q-exp" placeholder="Ej: Según estándar BK Chile, el tiempo máximo es..." />
+      </div>
+
+      <button class="btn-success" onclick="saveCustomQuestion()">💾 Guardar Pregunta en Tablet</button>
+      <div id="custom-count-info" style="font-size:0.8rem;font-weight:700;text-align:center;margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- TOAST DE AVISOS -->
+  <div id="toast-banner" class="hidden"></div>
+
+  <script>
+    /* =========================================================================
+       BANCO DE PREGUNTAS DIFÍCILES Y VERDADERO/FALSO TRAMPA (BURGER KING CHILE)
+       ========================================================================= */
+    const BASE_TRIVIA = [
+      {
+        cat: "Armado Whopper",
+        q: "¿Cuál es el orden exacto de armado en la corona de la Whopper clásica desde el pan hacia el centro?",
+        options: [
+          "Mayonesa, lechuga, tomate, pepinillos, ketchup, cebolla",
+          "Ketchup, mayonesa, cebolla, pepinillos, tomate, lechuga",
+          "Mayonesa, tomate, lechuga, cebolla, pepinillos, ketchup",
+          "Mostaza, mayonesa, lechuga, pepinillos, tomate, cebolla"
+        ],
+        correct: 0,
+        exp: "La secuencia estándar de corona Whopper es: Mayonesa -> Lechuga -> Tomate -> Pepinillos -> Ketchup -> Cebolla."
+      },
+      {
+        cat: "Armado Whopper",
+        q: "¿Cuántas rodajas de pepinillo y cuántos aros de cebolla lleva una Whopper estándar?",
+        options: [
+          "2 pepinillos y 2 aros de cebolla",
+          "4 pepinillos y 3 aros de cebolla",
+          "3 pepinillos y 4 aros de cebolla",
+          "5 pepinillos y 2 aros de cebolla"
+        ],
+        correct: 1,
+        exp: "El estándar oficial de Whopper lleva exactamente 4 rodajas de pepinillo y 3 aros de cebolla blanca."
+      },
+      {
+        cat: "Inocuidad • RSA Chile",
+        q: "Según el Reglamento Sanitario de los Alimentos (DS 977) en Chile, ¿cuál es el rango de temperatura de refrigeración exigido para insumos perecibles en cámara?",
+        options: [
+          "Entre 0 °C y 5 °C",
+          "Entre 5 °C y 10 °C",
+          "Entre -2 °C y 8 °C",
+          "Bajo 12 °C"
+        ],
+        correct: 0,
+        exp: "El Decreto 977 (RSA Chile) exige mantener alimentos refrigerados entre 0 °C y 5 °C como máximo."
+      },
+      {
+        cat: "Inocuidad • RSA Chile",
+        q: "¿Cuál es la temperatura mínima de mantención en caliente para comidas preparadas listas para servir según el Reglamento Sanitario (Art. 466)?",
+        options: [
+          "50 °C",
+          "55 °C",
+          "60 °C",
+          "65 °C"
+        ],
+        correct: 3,
+        exp: "El Art. 466 del RSA establece que las comidas preparadas calientes deben mantenerse a 65 °C o más."
+      },
+      {
+        cat: "Inocuidad • RSA Chile",
+        q: "¿Qué temperatura máxima deben mantener las cámaras o conservadoras de productos congelados según normativa sanitaria?",
+        options: [
+          "-10 °C o menos",
+          "-12 °C o menos",
+          "-18 °C o menos",
+          "-5 °C o menos"
+        ],
+        correct: 2,
+        exp: "El almacenamiento de congelados requiere -18 °C o más frío con termómetro visible y registro diario."
+      },
+      {
+        cat: "Operación Cocina",
+        q: "¿Cuál es la vida útil máxima (holding time) de las papas fritas en la estación de empaque antes de descartarlas por merma?",
+        options: [
+          "3 minutos",
+          "7 a 10 minutos",
+          "20 minutos",
+          "30 minutos"
+        ],
+        correct: 1,
+        exp: "Las papas fritas pierden crocancia y temperatura rápidamente; su vida útil estándar es de 7 a 10 minutos."
+      },
+      {
+        cat: "Operación Cocina",
+        q: "¿Cuánto tiempo máximo puede permanecer la carne Whopper recién salida del broiler en la bandeja térmica (PHU)?",
+        options: [
+          "15 minutos",
+          "30 minutos",
+          "45 minutos",
+          "60 minutos"
+        ],
+        correct: 1,
+        exp: "La carne Whopper tiene una retención máxima de 30 minutos en PHU para conservar su jugosidad y sabor a la parrilla."
+      },
+      {
+        cat: "Control de Aceite",
+        q: "Al medir la calidad del aceite de freidora con medidor de compuestos polares (TPM), ¿en qué porcentaje estándar se debe descartar el aceite?",
+        options: [
+          "Al llegar al 10% TPM",
+          "Al llegar al 15% TPM",
+          "Al llegar al 24% - 25% TPM",
+          "Al llegar al 40% TPM"
+        ],
+        correct: 2,
+        exp: "Cuando los Compuestos Polares Totales (TPM) alcanzan el 24%–25%, el aceite está degradado y debe descartarse."
+      },
+      {
+        cat: "Calibración & Equipos",
+        q: "Para calibrar un termómetro de vástago mediante el método de punto de hielo (agua con hielo picado), ¿qué lectura debe marcar?",
+        options: [
+          "0 °C (± 1 °C)",
+          "-4 °C (± 1 °C)",
+          "4 °C (± 1 °C)",
+          "-18 °C (± 2 °C)"
+        ],
+        correct: 0,
+        exp: "La mezcla equilibrada de agua y hielo picado marca exactamente 0 °C (con tolerancia de ± 1 °C)."
+      },
+      {
+        cat: "Rotación de Inventario",
+        q: "¿Cuál es la diferencia operativa entre FIFO y FEFO en bodega y cámara de frío?",
+        options: [
+          "FIFO prioriza fecha de vencimiento; FEFO prioriza orden de llegada",
+          "FIFO es primero en entrar, primero en salir; FEFO es primero en vencer, primero en salir",
+          "Ambos significan exactamente lo mismo",
+          "FEFO se usa solo para empaques de cartón"
+        ],
+        correct: 1,
+        exp: "FIFO (First In, First Out) ordena por llegada; FEFO (First Expired, First Out) prioriza lo que vence antes."
+      },
+      {
+        cat: "Lavado y Sanitización",
+        q: "¿Cuál es el orden obligatorio de los 3 compartimentos en el lavado manual de utensilios?",
+        options: [
+          "Enjuagar -> Lavar con detergente -> Sanitizar",
+          "Lavar con detergente -> Enjuagar con agua limpia -> Sanitizar y secar al aire",
+          "Sanitizar -> Lavar con detergente -> Secar con paño de tela",
+          "Lavar -> Sanitizar -> Enjuagar con agua caliente"
+        ],
+        correct: 1,
+        exp: "Siempre se lava con detergente, se enjuaga el jabón y al final se sumerge en sanitizante dejando secar al aire."
+      },
+      {
+        cat: "Lavado y Sanitización",
+        q: "¿Por qué nunca se deben secar los utensilios sanitizados con un paño de género?",
+        options: [
+          "Porque raya el acero inoxidable",
+          "Porque recontamina el utensilio y elimina la acción residual del sanitizante",
+          "Porque demora mucho tiempo en el cierre",
+          "Porque el paño absorbe el olor a parrilla"
+        ],
+        correct: 1,
+        exp: "Secar con paño transfiere bacterias nuevamente al utensilio; debe secarse siempre al aire."
+      },
+      {
+        cat: "Menú BK Chile",
+        q: "¿Qué ingredientes distintivos lleva el sándwich King de Pollo Italiano en Burger King Chile?",
+        options: [
+          "Salsa BBQ, queso cheddar y aros de cebolla",
+          "Tomate fresco, palta y mayonesa",
+          "Pepinillos, cebolla caramelizada y mostaza",
+          "Tocino, chutney de tomate y queso suizo"
+        ],
+        correct: 1,
+        exp: "Al clásico estilo chileno, el King de Pollo Italiano lleva tomate fresco, palta y mayonesa."
+      },
+      {
+        cat: "Menú BK Chile",
+        q: "¿Qué diferencia al Long Rodeo King de una hamburguesa clásica del menú Chile?",
+        options: [
+          "Pan alargado, doble carne a la parrilla, queso cheddar, aros de cebolla y salsa BBQ",
+          "Pan con sésamo, palta, tomate y salsa tártara",
+          "Pechuga crispy, lechuga, tocino y salsa ranch",
+          "Carne vegetal, pepinillos y doble queso suizo"
+        ],
+        correct: 0,
+        exp: "El Long Rodeo King combina pan extra long, 2 carnes a la parrilla, queso cheddar, aros de cebolla fritos y salsa BBQ."
+      },
+      {
+        cat: "Delivery & AutoKing",
+        q: "Antes de cerrar y colocar el sello de seguridad en una bolsa de PedidosYa, Uber Eats o Rappi, ¿qué verificación es crítica?",
+        options: [
+          "Pesar la bolsa en la balanza de cocina",
+          "Cotejar ítem por ítem contra la comanda/voucher, revisar salsas y separar frío de caliente",
+          "Escribir el nombre del repartidor en la hamburguesa",
+          "Quitar las servilletas para ahorrar espacio"
+        ],
+        correct: 1,
+        exp: "Una vez sellada la bolsa el repartidor no puede abrirla; revisar ticket, salsas y separación frío/caliente evita reclamos."
+      },
+      {
+        cat: "Historia Burger King",
+        q: "¿En qué año y ciudad fue fundada originalmente la cadena Burger King (antes Insta-Burger King)?",
+        options: [
+          "1954 en Miami, Florida",
+          "1948 en San Bernardino, California",
+          "1962 en Chicago, Illinois",
+          "1957 en Nueva York"
+        ],
+        correct: 0,
+        exp: "James McLamore y David Edgerton fundaron Burger King en Miami, Florida, en 1954 (y lanzaron la Whopper en 1957)."
+      },
+      {
+        cat: "Seguridad en Cocina",
+        q: "Si ocurre un derrame de líquido o aceite en el piso de cocina durante hora punta, ¿cuál es el protocolo inmediato?",
+        options: [
+          "Esperar a que termine la hora punta para trapear",
+          "Colocar señalética de piso mojado, limpiar y desengrasar de inmediato para evitar caídas",
+          "Cubrir el aceite con servilletas de papel",
+          "Avisar al cierre del turno"
+        ],
+        correct: 1,
+        exp: "Los resbalones son una de las principales causas de accidente en locales; se señaliza y limpia al instante."
+      },
+      {
+        cat: "Inocuidad • Alérgenos",
+        q: "Si un invitado indica que es alérgico a un ingrediente (ej. queso o sésamo) y pide modificar su producto, ¿qué procedimiento corresponde?",
+        options: [
+          "Retirar el queso con la mano de una hamburguesa ya armada",
+          "Lavarse las manos, usar utensilios limpios/desinfectados y preparar el producto desde cero",
+          "Decirle que todos los productos traen lo mismo",
+          "Pasar la carne por agua caliente"
+        ],
+        correct: 1,
+        exp: "Retirar el ingrediente no elimina la traza de alérgeno; se debe preparar fresco con manos lavadas y utensilios limpios."
+      }
+    ];
+
+    const BASE_VF = [
+      {
+        cat: "V/F Trampa • Inocuidad",
+        q: "Verdadero o Falso: Si uso guantes desechables limpios en la línea de armado, ya no es necesario lavarme las manos antes de ponérmelos.",
+        options: ["Verdadero", "Falso"],
+        correct: 1,
+        exp: "FALSO. Los guantes nunca reemplazan el lavado de manos de 20 segundos; si tus manos están sucias, contaminas el exterior del guante al ponértelo."
+      },
+      {
+        cat: "V/F Trampa • Hielo",
+        q: "Verdadero o Falso: La pala plástica para servir hielo debe guardarse enterrada dentro de la máquina de hielo para que se mantenga fría.",
+        options: ["Verdadero", "Falso"],
+        correct: 1,
+        exp: "FALSO. El mango de la pala está en contacto con las manos; dejarlo dentro del hielo contamina todo el depósito. Debe ir en su soporte exterior sanitizado."
+      },
+      {
+        cat: "V/F Trampa • Descongelación",
+        q: "Verdadero o Falso: Si falta carne o pollo en hora punta, se puede descongelar sumergiendo las bolsas en agua caliente del lavaplatos.",
+        options: ["Verdadero", "Falso"],
+        correct: 1,
+        exp: "FALSO. Descongelar en agua caliente lleva la superficie del alimento a la Zona de Peligro (5 °C a 60 °C), multiplicando bacterias. Solo se descongela en cámara de frío."
+      },
+      {
+        cat: "V/F Trampa • Mesa Fría",
+        q: "Verdadero o Falso: Cuando queda poco tomate o lechuga en la cubeta de la mesa fría, se puede vaciar la cubeta nueva encima de la antigua para ahorrar tiempo.",
+        options: ["Verdadero", "Falso"],
+        correct: 1,
+        exp: "FALSO. Mezclar lotes impide controlar la vida útil (FEFO) y contamina el producto fresco con producto más antiguo."
+      },
+      {
+        cat: "V/F Trampa • Termómetro",
+        q: "Verdadero o Falso: Después de medir la temperatura interna de una carne cruda, basta con limpiar el vástago del termómetro con una servilleta seca.",
+        options: ["Verdadero", "Falso"],
+        correct: 1,
+        exp: "FALSO. Una servilleta seca no desinfecta; se debe limpiar y sanitizar con toallita con alcohol o solución sanitizante antes y después de cada medición."
+      },
+      {
+        cat: "V/F Trampa • RSA Chile",
+        q: "Verdadero o Falso: Según el Reglamento Sanitario de los Alimentos en Chile, el personal manipulador puede usar reloj de pulsera o anillos lisos si trabaja en caja.",
+        options: ["Verdadero", "Falso"],
+        correct: 1,
+        exp: "FALSO. El Art. 56 del RSA prohíbe joyas, relojes y adornos en manos/muñecas del personal manipulador por riesgo de contaminación física y microbiológica."
+      },
+      {
+        cat: "V/F Trampa • Sanitizante",
+        q: "Verdadero o Falso: Si preparo el agua sanitizante con el doble de concentración química recomendada, desinfectará el doble de rápido y será más seguro.",
+        options: ["Verdadero", "Falso"],
+        correct: 1,
+        exp: "FALSO. El exceso de químico deja residuos tóxicos que contaminan los alimentos y daña las superficies. Siempre se respeta la dosificación exacta."
+      },
+      {
+        cat: "V/F Trampa • Papas Fritas",
+        q: "Verdadero o Falso: Las papas fritas que llevan más de 10 minutos en el calentador pueden volver a sumergirse 15 segundos en la freidora para recalentarlas.",
+        options: ["Verdadero", "Falso"],
+        correct: 1,
+        exp: "FALSO. Refreír papas absorbe exceso de aceite, altera el sabor y viola los estándares de calidad BK. Deben ir a registro de merma."
+      },
+      {
+        cat: "V/F Trampa • Broiler",
+        q: "Verdadero o Falso: Una carne recién caída al piso puede rescatarse si se vuelve a pasar por el broiler a alta temperatura.",
+        options: ["Verdadero", "Falso"],
+        correct: 1,
+        exp: "FALSO. Todo alimento que cae al suelo se descarta inmediatamente en merma, sin excepciones."
+      },
+      {
+        cat: "V/F Trampa • Químicos",
+        q: "Verdadero o Falso: Los envases trasvasijados de desengrasante o sanitizante deben tener etiqueta legible con el nombre del producto y peligro.",
+        options: ["Verdadero", "Falso"],
+        correct: 0,
+        exp: "VERDADERO. Todo atomizador o envase secundario debe estar rotulado para evitar intoxicaciones o confusiones operativas."
+      },
+      {
+        cat: "V/F Trampa • Planta",
+        q: "Verdadero o Falso: La Whopper Vegetal en Burger King Chile se prepara con una hamburguesa 100% libre de proteína animal.",
+        options: ["Verdadero", "Falso"],
+        correct: 0,
+        exp: "VERDADERO. La hamburguesa Whopper Vegetal está elaborada a base de plantas (0% carne)."
+      },
+      {
+        cat: "V/F Trampa • Lavado de Manos",
+        q: "Verdadero o Falso: El lavado de manos reglamentario incluye jabonar desde la punta de los dedos hasta los antebrazos durante al menos 20 segundos.",
+        options: ["Verdadero", "Falso"],
+        correct: 0,
+        exp: "VERDADERO. Se deben frotar palmas, dorsos, entre dedos, uñas y antebrazos por un mínimo de 20 segundos, enjuagar y secar con papel desechable."
+      },
+      {
+        cat: "V/F Trampa • Refrigeración",
+        q: "Verdadero o Falso: En la cámara de frío, las carnes crudas descongelándose pueden ubicarse en la repisa superior sobre las verduras listas para consumo.",
+        options: ["Verdadero", "Falso"],
+        correct: 1,
+        exp: "FALSO. Los productos crudos siempre van en los niveles inferiores para evitar que goteen sobre alimentos listos para el consumo (contaminación cruzada)."
+      },
+      {
+        cat: "V/F Trampa • Atención al Invitado",
+        q: "Verdadero o Falso: Si un cliente reclama que su pedido llegó frío o incompleto, lo correcto es discutirle hasta demostrar que el local tenía razón.",
+        options: ["Verdadero", "Falso"],
+        correct: 1,
+        exp: "FALSO. Aplicamos escucha activa, pedimos disculpas sinceras y resolvemos rápido para que el invitado se vaya satisfecho."
+      }
+    ];
+
+    const TABLE_CHALLENGES = [
+      {
+        title: "¡Trae un atomizador sanitizante bien rotulado!",
+        desc: "Un integrante del equipo debe buscar en estación un atomizador con solución sanitizante vigente y mostrar su etiqueta legible.",
+        tip: "Todo producto químico trasvasijado debe tener etiqueta clara y concentración vigente."
+      },
+      {
+        title: "¡Trae una cofia o gorra de turno limpia!",
+        desc: "Presenten una cofia limpia lista para colocarse antes de ingresar a cocina.",
+        tip: "El cabello completamente recogido y cubierto evita contaminación física."
+      },
+      {
+        title: "¡Trae el termómetro calibrado del local!",
+        desc: "Busquen el termómetro de vástago o infrarrojo usado para medir temperaturas críticas en turno.",
+        tip: "Registrar temperaturas en apertura, cambio de turno y cierre es clave ante fiscalización SEREMI."
+      },
+      {
+        title: "¡Trae un sticker/sello de seguridad de Delivery!",
+        desc: "Muestren una etiqueta de sellado utilizada para cerrar bolsas de PedidosYa, Uber Eats o Rappi.",
+        tip: "El sello de seguridad garantiza que el pedido llega intacto hasta la puerta del cliente."
+      },
+      {
+        title: "¡Trae una corona de Burger King armada!",
+        desc: "Corran a buscar una corona dorada del local y póngansela al capitán del equipo.",
+        tip: "¡Detalle clásico de hospitalidad que alegra la experiencia de niños y adultos!"
+      },
+      {
+        title: "¡Trae una caja o paquete de guantes desechables!",
+        desc: "Muestren la caja dispensadora de guantes que se usa en línea de armado.",
+        tip: "Recuerda lavar tus manos 20 segundos antes de colocarte guantes nuevos."
+      }
+    ];
+
+    const MIMIC_WORDS = [
+      "Armando una Whopper en hora punta",
+      "Escurriendo papas fritas recién salidas",
+      "Tomando pedido en AutoKing con cintillo",
+      "Lavándose las manos 20 segundos hasta los codos",
+      "Midiendo temperatura de carne con termómetro",
+      "Sellando bolsa de PedidosYa / Uber Eats",
+      "Limpiando y señalizando piso mojado",
+      "Sirviendo un Sundae de chocolate",
+      "Poniendo una corona BK a un niño",
+      "Filtrando aceite de la freidora con EPP"
+    ];
+
+    const TRUTH_PROMPTS = [
+      "¿Cuál es la estación del local donde más te cuesta mantener el ritmo en hora punta y qué truco usas para lograrlo?",
+      "Cuenta una vez en que tuviste que resolver un pedido complicado en caja o delivery y cómo lo sacaste adelante.",
+      "¿Qué estándar de limpieza o inocuidad sientes que todo el turno debería reforzar esta semana?",
+      "Si pudieras mejorar un detalle de comunicación entre cocina y mesón/AutoKing, ¿cuál sería?",
+      "¿Cuál es tu producto favorito del menú de Burger King Chile y cómo te gusta pedirlo 'A Tu Manera'?"
+    ];
+
+    const DARE_PROMPTS = [
+      "Haz en 20 segundos la bienvenida oficial más entusiasta del local como si atendieras el primer auto del AutoKing.",
+      "Nombra en orden exacto, sin equivocarte, los 8 ingredientes que van dentro de una Whopper clásica en menos de 15 segundos.",
+      "Simula frente al equipo el lavado de manos reglamentario completo mencionando cada paso en voz alta.",
+      "Elige a un compañero de otro equipo y dale un reconocimiento sincero por algo que haga bien en el turno.",
+      "Haz el saludo de cierre perfecto para un invitado que retira su pedido en mesón en menos de 10 segundos."
+    ];
+
+    const BOMB_CATEGORIES = [
+      "Productos del menú de Burger King Chile (hamburguesas, pollos, acompañamientos o postres)",
+      "Puntos críticos de higiene personal e inocuidad en cocina (RSA / BK)",
+      "Ingredientes que se usan en la mesa de armado (fríos, salsas o panes)",
+      "Pasos o cuidados para entregar un pedido de Delivery sin errores",
+      "Equipos o utensilios que encontramos dentro de la cocina de BK"
+    ];
+
+    /* =========================================================================
+       ESTADO GLOBAL DE LA APLICACIÓN
+       ========================================================================= */
+    const STORAGE_KEY_SESSION = "bk_play_chile_session_v1";
+    const STORAGE_KEY_CUSTOM_Q = "bk_play_chile_custom_q_v1";
+
+    let state = {
+      mode: "menu",
+      teams: [],
+      activeTeamIdx: 0,
+      // Timer global
+      timerSeconds: 60,
+      timerDefault: 60,
+      timerRunning: false,
+      timerHandle: null,
+      // Audio suave
+      musicOn: false,
+      musicPausedByTension: false,
+      audioCtx: null,
+      musicInterval: null,
+      // Preguntas usadas en sesión
+      usedTriviaIds: new Set(),
+      usedVfIds: new Set(),
+      // Ronda Crew Quiz (7 preguntas)
+      quizType: "trivia",
+      quizQueue: [],
+      quizIndex: 0,
+      quizRoundScore: 0,
+      quizLocked: false,
+      rotationInterval: null,
+      // Bomba
+      bombScore: 0,
+      // 5 Minutos
+      huddleAllNames: [],
+      huddleRemainingNames: [],
+      huddleCurrentPerson: "",
+      huddleCurrentQ: null,
+      huddleLocked: false,
+      isHuddleSubgame: false
+    };
+
+    /* =========================================================================
+       INICIALIZACIÓN Y PERSISTENCIA LOCALSTORAGE
+       ========================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      checkSavedSession();
+      updateCustomCountInfo();
+      const rosterInput = document.getElementById("crew-roster-input");
+      if (rosterInput) {
+        rosterInput.addEventListener("input", () => {
+          const list = parseNames(rosterInput.value);
+          document.getElementById("crew-count-preview").textContent = `${list.length} colaboradores`;
+        });
+      }
+    });
+
+    function saveSession() {
+      try {
+        const payload = {
+          teams: state.teams,
+          activeTeamIdx: state.activeTeamIdx
+        };
+        localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function checkSavedSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.teams) && parsed.teams.length > 0) {
+            document.getElementById("restore-session-box").classList.remove("hidden");
+          }
+        }
+      } catch (e) {}
+    }
+
+    function restoreSavedSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state.teams = parsed.teams;
+        state.activeTeamIdx = parsed.activeTeamIdx || 0;
+        enterCrewHub();
+        showToast("♻️ Sesión restaurada correctamente.");
+      } catch (e) {
+        showToast("No se pudo restaurar la sesión.");
+      }
+    }
+
+    function clearSavedSessionAndHome() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_SESSION);
+      } catch (e) {}
+      document.getElementById("restore-session-box").classList.add("hidden");
+      goHome();
+    }
+
+    function getCustomQuestions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_Q);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    /* =========================================================================
+       AUDIO SUAVE (MARIMBA / LO-FI AMBIENT) + TENSIÓN AL ERROR
+       ========================================================================= */
+    function ensureAudioContext() {
+      if (!state.audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) state.audioCtx = new AudioContext();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") {
+        state.audioCtx.resume();
+      }
+    }
+
+    function toggleMusic() {
+      ensureAudioContext();
+      state.musicOn = !state.musicOn;
+      state.musicPausedByTension = false;
+      const btn = document.getElementById("btn-music");
+      if (state.musicOn) {
+        btn.textContent = "🎶 Música: Suave ON";
+        btn.classList.add("music-on");
+        startSoftMusicLoop();
+      } else {
+        btn.textContent = "🎵 Música: OFF";
+        btn.classList.remove("music-on");
+        stopSoftMusicLoop();
+      }
+    }
+
+    function startSoftMusicLoop() {
+      stopSoftMusicLoop();
+      if (!state.musicOn || state.musicPausedByTension) return;
+      // Progresión pentatónica cálida y relajada (C4, E4, G4, A4, C5, A4, G4, E4)
+      const melody = [261.63, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63];
+      let step = 0;
+
+      const playNote = () => {
+        if (!state.musicOn || state.musicPausedByTension || !state.audioCtx) return;
+        try {
+          const now = state.audioCtx.currentTime;
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = "sine"; // Onda sinusoidal suave estilo marimba/vibrafono
+          osc.frequency.setValueAtTime(melody[step], now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.032, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.44);
+
+          step = (step + 1) % melody.length;
+        } catch (e) {}
+      };
+
+      playNote();
+      state.musicInterval = setInterval(playNote, 460);
+    }
+
+    function stopSoftMusicLoop() {
+      if (state.musicInterval) {
+        clearInterval(state.musicInterval);
+        state.musicInterval = null;
+      }
+    }
+
+    function playSuccessChime() {
+      ensureAudioContext();
+      if (!state.audioCtx) return;
+      try {
+        const now = state.audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.05, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.25);
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function playTensionAndPauseMusic() {
+      ensureAudioContext();
+      // Pausa la música de fondo mientras dura la explicación de 5s
+      if (state.musicOn) {
+        state.musicPausedByTension = true;
+        stopSoftMusicLoop();
+      }
+      if (!state.audioCtx) return;
+      try {
+        const now = state.audioCtx.currentTime;
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(195, now);
+        osc.frequency.linearRampToValueAtTime(82, now + 0.85);
+
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.92);
+      } catch (e) {}
+    }
+
+    function resumeMusicAfterTension() {
+      if (state.musicOn && state.musicPausedByTension) {
+        state.musicPausedByTension = false;
+        startSoftMusicLoop();
+      }
+    }
+
+    /* =========================================================================
+       CRONÓMETRO GLOBAL
+       ========================================================================= */
+    function renderTimer() {
+      const m = Math.floor(state.timerSeconds / 60).toString().padStart(2, "0");
+      const s = (state.timerSeconds % 60).toString().padStart(2, "0");
+      const el = document.getElementById("timer-display");
+      el.textContent = `${m}:${s}`;
+      if (state.timerSeconds <= 10 && state.timerRunning) {
+        el.classList.add("danger");
+      } else {
+        el.classList.remove("danger");
+      }
+    }
+
+    function adjustTimer(delta) {
+      state.timerSeconds = Math.max(10, state.timerSeconds + delta);
+      if (!state.timerRunning) state.timerDefault = state.timerSeconds;
+      renderTimer();
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        stopTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer(customSec) {
+      if (typeof customSec === "number") {
+        state.timerSeconds = customSec;
+        renderTimer();
+      }
+      if (state.timerRunning) return;
+      state.timerRunning = true;
+      const btn = document.getElementById("btn-timer-toggle");
+      btn.textContent = "Pausar";
+      btn.style.background = "#FF8732";
+
+      state.timerHandle = setInterval(() => {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds--;
+          renderTimer();
+        } else {
+          stopTimer();
+          playTensionAndPauseMusic();
+          showToast("⏰ ¡Tiempo agotado!");
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      state.timerRunning = false;
+      clearInterval(state.timerHandle);
+      const btn = document.getElementById("btn-timer-toggle");
+      btn.textContent = "Iniciar";
+      btn.style.background = "#0D6EFD";
+      document.getElementById("timer-display").classList.remove("danger");
+    }
+
+    function resetTimer() {
+      stopTimer();
+      state.timerSeconds = state.timerDefault;
+      renderTimer();
+    }
+
+    /* =========================================================================
+       NAVEGACIÓN Y UTILIDADES UI
+       ========================================================================= */
+    function switchScreen(screenId, statusText) {
+      clearRotationTimer();
+      const allScreens = [
+        "screen-menu",
+        "screen-setup-crew",
+        "screen-crew-hub",
+        "screen-crew-quiz",
+        "screen-truth-dare",
+        "screen-table-game",
+        "screen-mimic-game",
+        "screen-bomb-game",
+        "screen-setup-huddle",
+        "screen-huddle-active",
+        "screen-podium"
+      ];
+      allScreens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      document.getElementById(screenId).classList.remove("hidden");
+      document.getElementById("hud-status").textContent = "Chile • " + statusText;
+    }
+
+    function goHome() {
+      stopTimer();
+      clearRotationTimer();
+      resumeMusicAfterTension();
+      checkSavedSession();
+      switchScreen("screen-menu", "Menú Principal");
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document
